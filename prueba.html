@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="only light"><title>Prueba de color</title>
+<style>:root{color-scheme:only light}*{box-sizing:border-box}body{margin:0;padding:12px;background:#808080;font-family:Arial,sans-serif}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:460px;margin:0 auto}.f>*{position:relative;height:128px;border-radius:16px;overflow:hidden;border:0;width:100%;display:block}
+.t{display:block;width:100%;max-width:460px;height:auto;margin:0 auto 12px}.n{display:flex;align-items:center;justify-content:center;font-size:58px;font-weight:700}
+#a{background:#fff;color:#5B0E1E}#b{background:#000;color:#A4F1E1;filter:invert(1)}canvas,img{display:block}#fondo{position:absolute;inset:0;width:100%;height:100%}#e canvas+canvas{position:absolute;inset:0;width:100%;height:100%}</style></head>
+<body><canvas class="t" id="titulo" width="920" height="330"></canvas>
+<div class="f"><div id="a" class="n">1</div><div id="b" class="n">2</div><canvas id="c" width="440" height="256"></canvas><img id="d" alt=""><div id="e"><canvas id="fondo"></canvas><canvas id="e2" width="440" height="256"></canvas></div><iframe id="g" title="6"></iframe></div>
+<script>var NEG=(function(){var u=navigator.userAgent,o=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;
+  return /[?&]neg\b/.test(location.search)||(/Android/.test(u)&&!/Firefox/.test(u)&&(o||/SamsungBrowser|MiuiBrowser|HuaweiBrowser|HeyTapBrowser|VivoBrowser|OPR\//.test(u)))})();
+function negGl(f){return f}
+/* Fondo: seda perla con gotas de vidrio que refractan y ondas al tocar. WebGL, sin librerias. */
+var FONDO=(function(){
+  var c=document.getElementById('fondo'),gl=null,F={alba:1,meta:1,onda:function(){},semilla:function(){}};
+  try{gl=c.getContext('webgl',{antialias:false,preserveDrawingBuffer:!!window.FOTO})}catch(e){}
+  if(!gl)return F;
+  var fs=['precision highp float;uniform vec2 r;uniform float t,k,s;uniform vec2 m;uniform vec3 o[3];',
+  'float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
+  'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}',
+  'float f(vec2 p){float v=0.,a=.5;for(int i=0;i<3;i++){v+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return v;}',
+  'float seda(vec2 p){vec2 q=vec2(f(p*.9+s+t*.07),f(p*.9+vec2(5.2,1.3)-t*.055));return f(p*.8+2.1*q);}',
+  'float sm(float a,float b,float w){float d=max(w-abs(a-b),0.)/w;return min(a,b)-d*d*w*.25;}',
+  'float gotas(vec2 u){float A=r.x/r.y,d=9.;for(int i=0;i<6;i++){float j=float(i);vec2 q=vec2(A*(.5+.52*sin(t*(.10+.025*j)+j*2.4+s)),.5+.48*cos(t*(.08+.02*j)+j*1.7+s*.5));d=sm(d,length(u-q)-(.052+.026*sin(j*2.1+s)),.15);}return d;}',
+  'void main(){vec2 u=gl_FragCoord.xy/r.y;float ola=0.;',
+  'for(int i=0;i<3;i++){float e=o[i].z;if(e<2.2){float q=length(u-o[i].xy);ola+=sin((q-e*.5)*44.)*exp(-abs(q-e*.5)*15.)*max(0.,1.-e*.46);}}',
+  'float g=gotas(u);vec2 gn=vec2(gotas(u+vec2(.004,0.))-g,gotas(u+vec2(0.,.004))-g)/.004;',
+  'float px=1.4/r.y;float d=smoothstep(px,-px,g);float b=smoothstep(-.06,0.,g)*d;',
+  'vec2 p=(u-gn*b*b*.16)*1.35+m*.05+vec2(0.,ola*.02);',
+  'float a=seda(p),ax=seda(p+vec2(.02,0.)),ay=seda(p+vec2(0.,.02));',
+  'vec3 N=normalize(vec3((a-ax)/.02+ola*.35,(a-ay)/.02+ola*.2,1.1));vec3 L=normalize(vec3(-.45,.75,.7));',
+  'float df=dot(N,L);float sp=pow(max(dot(reflect(-L,N),vec3(0.,0.,1.)),0.),20.);',
+  'float y=smoothstep(.3,.72,a);vec3 cl=mix(vec3(1.),vec3(.985,.938,.948),y);vec3 oc=mix(vec3(.92,.76,.80),vec3(.80,.56,.63),y);',
+  'vec3 C=mix(oc,cl,k);C*=mix(vec3(.945,.900,.914),vec3(1.045),clamp(df*1.15-.12,0.,1.));C+=sp*.34;',
+  'float up=max(0.,dot(gn,normalize(vec2(-.6,.8)))),dn=max(0.,dot(gn,normalize(vec2(.6,-.8))));float fr=b*b*b;',
+  'C=mix(C,C*1.02+.025,d);C=mix(C,vec3(1.),fr*up*.95);C-=fr*dn*vec3(.10,.30,.26);C+=fr*pow(dn,6.)*.3;',
+  'float so=smoothstep(.045,0.,gotas(u+vec2(-.012,.026)))*(1.-d);C-=so*vec3(.03,.075,.066);',
+  'gl_FragColor=vec4(C,1.);}'].join('\n');
+  function sh(t,x){var q=gl.createShader(t);gl.shaderSource(q,t===gl.FRAGMENT_SHADER?negGl(x):x);gl.compileShader(q);if(!gl.getShaderParameter(q,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(q));return q}
+  var P;try{P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(P);gl.useProgram(P)}catch(e){if(window.console)console.warn('fondo',e.message);c.style.display='none';return F}
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.bindAttribLocation(P,0,'a');gl.vertexAttribPointer(gl.getAttribLocation(P,'a'),2,gl.FLOAT,false,0,0);
+  var U={};['r','t','k','s','m','o'].forEach(function(x){U[x]=gl.getUniformLocation(P,x)});
+  var esc=window.FOTO||Math.min(window.devicePixelRatio||1,1.5),O=[[0,0,9],[0,0,9],[0,0,9]],io=0,m=[0,0],mm=[0,0],s=1.7,t=window.FOTO?14:Math.random()*40,ant=0,lento=0,quieto=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function talla(){c.width=Math.max(2,Math.round(innerWidth*esc));c.height=Math.max(2,Math.round(innerHeight*esc));gl.viewport(0,0,c.width,c.height)}
+  function dibuja(){gl.uniform2f(U.r,c.width,c.height);gl.uniform1f(U.t,t);gl.uniform1f(U.k,F.alba);gl.uniform1f(U.s,s);gl.uniform2f(U.m,m[0],m[1]);gl.uniform3fv(U.o,new Float32Array([].concat(O[0],O[1],O[2])));gl.drawArrays(gl.TRIANGLES,0,3)}
+  function cuadro(h){
+    requestAnimationFrame(cuadro);if(document.hidden)return;var dt=(h-ant)/1000;if(dt<.026)return;ant=h;
+    if(dt>.05&&dt<.4){if(++lento>25&&esc>.45){esc*=.75;lento=0;talla()}}else lento=Math.max(0,lento-1);
+    dt=Math.min(dt,.06);if(!quieto)t+=dt;O.forEach(function(q){q[2]+=dt});F.alba+=(F.meta-F.alba)*Math.min(1,dt*2.4);m[0]+=(mm[0]-m[0])*.06;m[1]+=(mm[1]-m[1])*.06;dibuja()}
+  F.onda=function(x,y){O[io]=[x/innerHeight,1-y/innerHeight,0];io=(io+1)%3};F.semilla=function(v){s=v;dibuja()};
+  addEventListener('resize',talla);addEventListener('pointermove',function(e){mm=[e.clientX/innerWidth-.5,.5-e.clientY/innerHeight]});
+  talla();dibuja();if(!window.FOTO)requestAnimationFrame(cuadro);return F;
+})();
+
+(function(){var u=navigator.userAgent,o=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches,$=function(i){return document.getElementById(i)};
+function num(c,n,f){var x=c.getContext('2d');if(f){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.fillStyle='#5B0E1E';x.font='700 116px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(n,c.width/2,c.height/2+6)}
+num($('c'),'3',1);var i=document.createElement('canvas');i.width=440;i.height=256;num(i,'4',1);$('d').src=i.toDataURL('image/png');num($('e2'),'5');
+$('g').srcdoc='<meta name="color-scheme" content="only light"><style>html{filter:invert(1);background:#000}body{margin:0;height:128px;display:flex;align-items:center;justify-content:center;font:700 58px Arial;color:#A4F1E1}</style>6';
+var b=/SamsungBrowser/.test(u)?'S':/MiuiBrowser/.test(u)?'X':/HuaweiBrowser/.test(u)?'H':/OPR\//.test(u)?'O':/EdgA?\//.test(u)?'E':/Firefox|FxiOS/.test(u)?'F':/CriOS/.test(u)?'CI':/iPhone|iPad/.test(u)?'I':/; wv\)/.test(u)?'W':/GSA\//.test(u)?'G':/Chrome/.test(u)?'C':'Z',v=(u.match(/(?:SamsungBrowser|Chrome|Version|CriOS|Firefox)\/(\d+)/)||[0,'0'])[1];
+var gl='0';try{var q=document.createElement('canvas').getContext('webgl');gl=q?'1':'0'}catch(z){}
+var x=$('titulo').getContext('2d');x.fillStyle='#808080';x.fillRect(0,0,920,330);x.fillStyle='#fff';x.font='700 50px Arial';x.fillText('Los 6 cuadros deben verse blancos',20,70);x.font='400 42px Arial';x.fillText('Dime qué números ves negros',20,136);x.fillText('y este código:',20,190);x.font='700 92px Arial';x.fillText(b+v+(o?'N':'D')+(NEG?'1':'0')+gl,20,296);
+})();</script></body></html>
