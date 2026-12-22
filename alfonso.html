@@ -766,7 +766,7 @@ alfonso:function(plano){
   var ca=$('.cielo'),bo=$('#sube'),mo=$('.mono2');mo.style.webkitMaskImage=mo.style.maskImage='url('+SELLO+')';
   var F=VUELO({nivel:function(n){di('.nivel b',n);di('#pista',V[n-1][1]);vibra(n<5?25:[30,50,30,50,80]);ondaEn(ca);bo.textContent=n<4?'Sigue subiendo':n<5?'El último impulso':'¡Llegaste!';
       if(n===5){suelta();bo.disabled=true;luego(2300,function(){F.termina();di('#pista','Desde aquí se ve el respaldo de Dios.')});
-        luego(6200,function(){final({arriba:'Gracias, Alfonso',titulo:'Alfonso Sánchez<br>llevó a JVS a otro nivel',texto:'Afortunados de contar contigo. Sin ti, JVS no sería hoy lo que es.',sello:'Impulso de JVS'})})}},
+        luego(6200,function(){final({arriba:'Gracias, Alfonso',titulo:'Alfonso Sánchez<br>llevó a JVS a otro nivel',texto:'Vivi estaría muy feliz y agradecida contigo. Sin ti no seríamos lo que somos.',sello:'Impulso de JVS'})})}},
     dificil:function(){di('#pista','Un día difícil. No sueltes.')}});
   if(plano===true)vuelaPlano(ca,F);else if(!GLOBO(ca,F)){JUEGOS.alfonsoPlano();return}
   function toma(e){if(e.type==='keydown'){if(e.repeat||(e.key!==' '&&e.key!=='Enter'))return}e.preventDefault();bo.classList.add('prende');F.quema(true);vibra(12);if(e.pointerId!==undefined)try{e.currentTarget.setPointerCapture(e.pointerId)}catch(x){}}
